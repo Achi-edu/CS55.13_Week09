@@ -590,6 +590,10 @@ a {
     width: 2rem;
     height: 2rem;
     color: var(--star);
+    stroke: #8a6a00;
+    stroke-width: 1px;
+    paint-order: stroke fill;
+    overflow: visible;
   }
 
   & span {
@@ -764,6 +768,8 @@ ul.reviews {
   content: "★";
   display: inline-block;
   font-size: 32px;
+  -webkit-text-stroke: 1px #8a6a00;
+  paint-order: stroke fill;
 }
 
 .radio-input:checked ~ .radio-label {

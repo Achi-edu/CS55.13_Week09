@@ -10,6 +10,9 @@ export default function renderStars(avgRating) {
             xmlns="http://www.w3.org/2000/svg"
             viewBox="0 0 24 24"
             fill="currentColor"
+            stroke="#8a6a00"
+            strokeWidth="1"
+            paintOrder="stroke fill"
             className="h-8 w-8 text-amber-400"
           >
             <path
@@ -28,7 +31,7 @@ export default function renderStars(avgRating) {
             fill="none"
             viewBox="0 0 24 24"
             strokeWidth="1.5"
-            stroke="currentColor"
+            stroke="#8a6a00"
             className="h-8 w-8 text-amber-400"
           >
             <path
