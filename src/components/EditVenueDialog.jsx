@@ -7,16 +7,19 @@ import { updateVenueImage } from "@/src/lib/firebase/storage.js";
 
 const EditVenueDialog = ({ isOpen, handleClose, venue, venueId }) => {
   const dialog = useRef();
+  const fileInput = useRef();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [preview, setPreview] = useState(null);
   const [photoFile, setPhotoFile] = useState(null);
+  const [fileLabel, setFileLabel] = useState("No file chosen");
 
   useLayoutEffect(() => {
     if (isOpen) {
       setError("");
       setPreview(null);
       setPhotoFile(null);
+      setFileLabel("No file chosen");
       setSaving(false);
       dialog.current.showModal();
     } else {
@@ -33,6 +36,7 @@ const EditVenueDialog = ({ isOpen, handleClose, venue, venueId }) => {
   const onPhotoChange = (event) => {
     const file = event.target.files?.[0] || null;
     setPhotoFile(file);
+    setFileLabel(file ? file.name : "No file chosen");
     if (preview) {
       URL.revokeObjectURL(preview);
     }
@@ -77,27 +81,47 @@ const EditVenueDialog = ({ isOpen, handleClose, venue, venueId }) => {
   };
 
   return (
-    <dialog ref={dialog} onMouseDown={handleClick} className="edit-venue-dialog">
+    <dialog
+      ref={dialog}
+      onMouseDown={handleClick}
+      className="edit-venue-dialog"
+    >
       <form onSubmit={onSubmit}>
         <header>
           <h3>Edit venue</h3>
+          <p className="edit-venue-subtitle">{venue.name}</p>
         </header>
-        <article className="edit-venue-fields">
-          <label className="edit-venue-photo">
-            <span>Photo</span>
-            <img
-              src={preview || venue.photo}
-              alt={`${venue.name} preview`}
-            />
-            <input
-              type="file"
-              accept="image/*"
-              onChange={onPhotoChange}
-            />
-          </label>
 
-          <label>
-            Description
+        <article className="edit-venue-fields">
+          <div className="edit-venue-photo">
+            <span className="field-label">Photo</span>
+            <div className="edit-venue-photo__frame">
+              <img
+                src={preview || venue.photo}
+                alt={`${venue.name} preview`}
+              />
+            </div>
+            <div className="edit-venue-photo__picker">
+              <button
+                type="button"
+                className="button--file"
+                onClick={() => fileInput.current?.click()}
+              >
+                Choose photo
+              </button>
+              <span className="file-name">{fileLabel}</span>
+              <input
+                ref={fileInput}
+                type="file"
+                accept="image/*"
+                onChange={onPhotoChange}
+                hidden
+              />
+            </div>
+          </div>
+
+          <label className="field">
+            <span className="field-label">Description</span>
             <textarea
               name="description"
               rows={3}
@@ -106,8 +130,8 @@ const EditVenueDialog = ({ isOpen, handleClose, venue, venueId }) => {
           </label>
 
           <div className="edit-venue-row">
-            <label>
-              Type
+            <label className="field">
+              <span className="field-label">Type</span>
               <select name="type" defaultValue={venue.type} required>
                 {randomData.venueTypes.map((type) => (
                   <option key={type} value={type}>
@@ -116,9 +140,13 @@ const EditVenueDialog = ({ isOpen, handleClose, venue, venueId }) => {
                 ))}
               </select>
             </label>
-            <label>
-              Price
-              <select name="price" defaultValue={String(venue.price || 1)} required>
+            <label className="field">
+              <span className="field-label">Price</span>
+              <select
+                name="price"
+                defaultValue={String(venue.price || 1)}
+                required
+              >
                 <option value="1">$</option>
                 <option value="2">$$</option>
                 <option value="3">$$$</option>
@@ -126,9 +154,9 @@ const EditVenueDialog = ({ isOpen, handleClose, venue, venueId }) => {
             </label>
           </div>
 
-          <div className="edit-venue-row">
-            <label>
-              City
+          <div className="edit-venue-row edit-venue-row--location">
+            <label className="field">
+              <span className="field-label">City</span>
               <input
                 type="text"
                 name="city"
@@ -136,8 +164,8 @@ const EditVenueDialog = ({ isOpen, handleClose, venue, venueId }) => {
                 required
               />
             </label>
-            <label>
-              State
+            <label className="field">
+              <span className="field-label">State</span>
               <input
                 type="text"
                 name="state"
@@ -147,8 +175,8 @@ const EditVenueDialog = ({ isOpen, handleClose, venue, venueId }) => {
             </label>
           </div>
 
-          <label>
-            Neighborhood
+          <label className="field">
+            <span className="field-label">Neighborhood</span>
             <input
               type="text"
               name="neighborhood"
@@ -157,8 +185,8 @@ const EditVenueDialog = ({ isOpen, handleClose, venue, venueId }) => {
           </label>
 
           <div className="edit-venue-row">
-            <label>
-              Age policy
+            <label className="field">
+              <span className="field-label">Age policy</span>
               <select name="agePolicy" defaultValue={venue.agePolicy} required>
                 {randomData.agePolicies.map((policy) => (
                   <option key={policy} value={policy}>
@@ -167,8 +195,8 @@ const EditVenueDialog = ({ isOpen, handleClose, venue, venueId }) => {
                 ))}
               </select>
             </label>
-            <label>
-              Food
+            <label className="field">
+              <span className="field-label">Food</span>
               <select
                 name="foodOptions"
                 defaultValue={venue.foodOptions}
@@ -184,15 +212,19 @@ const EditVenueDialog = ({ isOpen, handleClose, venue, venueId }) => {
           </div>
 
           <div className="edit-venue-row">
-            <label>
-              Status
-              <select name="status" defaultValue={venue.status || "open"} required>
+            <label className="field">
+              <span className="field-label">Status</span>
+              <select
+                name="status"
+                defaultValue={venue.status || "open"}
+                required
+              >
                 <option value="open">open</option>
                 <option value="closed">closed</option>
               </select>
             </label>
-            <label>
-              Closed year
+            <label className="field">
+              <span className="field-label">Closed year</span>
               <input
                 type="number"
                 name="closedYear"
@@ -206,6 +238,7 @@ const EditVenueDialog = ({ isOpen, handleClose, venue, venueId }) => {
 
           {error ? <p className="form-error">{error}</p> : null}
         </article>
+
         <footer>
           <menu>
             <button
