@@ -10,21 +10,22 @@ service cloud.firestore {
   }
 
   match /databases/{database}/documents {
-    // Restaurants:
-    //   - Authenticated user can read
+    // Venues:
+    //   - Anyone can read
     //   - Authenticated user can create/update (for demo purposes only)
-    //   - Updates are allowed if no fields are added and name is unchanged
+    //   - Updates are allowed if name is unchanged
     //   - Deletes are not allowed (default)
-    match /restaurants/{restaurantId} {
+    match /venues/{venueId} {
       allow read;
       allow create: if request.auth != null;
       allow update: if request.auth != null
                     && unchanged("name");
       
         // Ratings:
-        //   - Authenticated user can read
-        //   - Authenticated user can create if userId matches
-        //   - Deletes and updates are not allowed (default)
+        //   - Anyone can read
+        //   - Authenticated user can create
+        //   - Updates allowed if userId matches
+        //   - Deletes are not allowed (default)
         match /ratings/{ratingId} {
           allow read;
           allow create: if request.auth != null;

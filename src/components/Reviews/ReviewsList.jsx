@@ -1,23 +1,23 @@
-// This component handles the list of reviews for a given restaurant
+// List of reviews for a given venue
 
 import React from "react";
-import { getReviewsByRestaurantId } from "@/src/lib/firebase/firestore.js";
+import { getReviewsByVenueId } from "@/src/lib/firebase/firestore.js";
 import ReviewsListClient from "@/src/components/Reviews/ReviewsListClient";
 import { ReviewSkeleton } from "@/src/components/Reviews/Review";
 import { getFirestore } from "firebase/firestore";
 import { getAuthenticatedAppForUser } from "@/src/lib/firebase/serverApp";
 
-export default async function ReviewsList({ restaurantId, userId }) {
+export default async function ReviewsList({ venueId, userId }) {
   const { firebaseServerApp } = await getAuthenticatedAppForUser();
-  const reviews = await getReviewsByRestaurantId(
+  const reviews = await getReviewsByVenueId(
     getFirestore(firebaseServerApp),
-    restaurantId
+    venueId
   );
 
   return (
     <ReviewsListClient
       initialReviews={reviews}
-      restaurantId={restaurantId}
+      venueId={venueId}
       userId={userId}
     />
   );

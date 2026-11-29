@@ -1,19 +1,19 @@
-// This component shows restaurant metadata, and offers some actions to the user like uploading a new restaurant image, and adding a review.
+// Venue metadata, image upload, and open-review actions
 
 import React from "react";
 import renderStars from "@/src/components/Stars.jsx";
 
-const RestaurantDetails = ({
-  restaurant,
+const VenueDetails = ({
+  venue,
   userId,
-  handleRestaurantImage,
+  handleVenueImage,
   setIsOpen,
   isOpen,
   children,
 }) => {
   return (
     <section className="img__section">
-      <img src={restaurant.photo} alt={restaurant.name} />
+      <img src={venue.photo} alt={venue.name} />
 
       <div className="actions">
         {userId && (
@@ -27,7 +27,7 @@ const RestaurantDetails = ({
           />
         )}
         <label
-          onChange={(event) => handleRestaurantImage(event.target)}
+          onChange={(event) => handleVenueImage(event.target)}
           htmlFor="upload-image"
           className="add"
         >
@@ -44,18 +44,24 @@ const RestaurantDetails = ({
 
       <div className="details__container">
         <div className="details">
-          <h2>{restaurant.name}</h2>
+          <h2>{venue.name}</h2>
 
-          <div className="restaurant__rating">
-            <ul>{renderStars(restaurant.avgRating)}</ul>
+          <div className="venue__rating">
+            <ul>{renderStars(venue.avgRating)}</ul>
 
-            <span>({restaurant.numRatings})</span>
+            <span>({venue.numRatings})</span>
           </div>
 
           <p>
-            {restaurant.category} | {restaurant.city}
+            {venue.type} | {venue.city}, {venue.state}
+            {venue.status === "closed"
+              ? ` · Closed${venue.closedYear ? ` (${venue.closedYear})` : ""}`
+              : ""}
           </p>
-          <p>{"$".repeat(restaurant.price)}</p>
+          <p>
+            {venue.agePolicy} · {venue.foodOptions}
+          </p>
+          <p>{"$".repeat(venue.price)}</p>
           {children}
         </div>
       </div>
@@ -63,4 +69,4 @@ const RestaurantDetails = ({
   );
 };
 
-export default RestaurantDetails;
+export default VenueDetails;

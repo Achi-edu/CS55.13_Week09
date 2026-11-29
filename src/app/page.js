@@ -1,5 +1,5 @@
-import RestaurantListings from "@/src/components/RestaurantListings.jsx";
-import { getRestaurants } from "@/src/lib/firebase/firestore.js";
+import VenueListings from "@/src/components/VenueListings.jsx";
+import { getVenues } from "@/src/lib/firebase/firestore.js";
 import { getAuthenticatedAppForUser } from "@/src/lib/firebase/serverApp.js";
 import { getFirestore } from "firebase/firestore";
 
@@ -13,19 +13,16 @@ export const dynamic = "force-dynamic";
 
 export default async function Home(props) {
   const searchParams = await props.searchParams;
-  // Using seachParams which Next.js provides, allows the filtering to happen on the server-side, for example:
-  // ?city=London&category=Indian&sort=Review
+  // Using searchParams which Next.js provides, allows the filtering to happen on the server-side, for example:
+  // ?city=Oakland&type=Club&state=CA&status=open&sort=Review
   const { firebaseServerApp } = await getAuthenticatedAppForUser();
-  const restaurants = await getRestaurants(
+  const venues = await getVenues(
     getFirestore(firebaseServerApp),
     searchParams
   );
   return (
     <main className="main__home">
-      <RestaurantListings
-        initialRestaurants={restaurants}
-        searchParams={searchParams}
-      />
+      <VenueListings initialVenues={venues} searchParams={searchParams} />
     </main>
   );
 }

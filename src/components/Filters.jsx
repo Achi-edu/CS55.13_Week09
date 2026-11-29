@@ -1,4 +1,4 @@
-// The filters shown on the restaurant listings page
+// The filters shown on the venue listings page
 
 import Tag from "@/src/components/Tag.jsx";
 
@@ -38,7 +38,7 @@ export default function Filters({ filters, setFilters }) {
         <summary>
           <img src="/filter.svg" alt="filter" />
           <div>
-            <p>Restaurants</p>
+            <p>Venues</p>
             <p>Sorted by {filters.sort || "Rating"}</p>
           </div>
         </summary>
@@ -51,26 +51,11 @@ export default function Filters({ filters, setFilters }) {
           }}
         >
           <FilterSelect
-            label="Category"
-            options={[
-              "",
-              "Italian",
-              "Chinese",
-              "Japanese",
-              "Mexican",
-              "Indian",
-              "Mediterranean",
-              "Caribbean",
-              "Cajun",
-              "German",
-              "Russian",
-              "Cuban",
-              "Organic",
-              "Tapas",
-            ]}
-            value={filters.category}
-            onChange={(event) => handleSelectionChange(event, "category")}
-            name="category"
+            label="Type"
+            options={["", "Club", "Theater", "Arena", "Outdoor", "Bar"]}
+            value={filters.type}
+            onChange={(event) => handleSelectionChange(event, "type")}
+            name="type"
             icon="/food.svg"
           />
 
@@ -78,17 +63,16 @@ export default function Filters({ filters, setFilters }) {
             label="City"
             options={[
               "",
-              "New York",
+              "San Francisco",
+              "Oakland",
+              "Berkeley",
               "Los Angeles",
-              "London",
-              "Paris",
-              "Tokyo",
-              "Mumbai",
-              "Dubai",
-              "Amsterdam",
-              "Seoul",
-              "Singapore",
-              "Istanbul",
+              "Portland",
+              "Seattle",
+              "Brooklyn",
+              "Austin",
+              "New Orleans",
+              "Chicago",
             ]}
             value={filters.city}
             onChange={(event) => handleSelectionChange(event, "city")}
@@ -97,8 +81,26 @@ export default function Filters({ filters, setFilters }) {
           />
 
           <FilterSelect
+            label="State"
+            options={["", "CA", "OR", "WA", "NY", "TX", "LA", "IL"]}
+            value={filters.state}
+            onChange={(event) => handleSelectionChange(event, "state")}
+            name="state"
+            icon="/location.svg"
+          />
+
+          <FilterSelect
+            label="Status"
+            options={["", "open", "closed"]}
+            value={filters.status}
+            onChange={(event) => handleSelectionChange(event, "status")}
+            name="status"
+            icon="/filter.svg"
+          />
+
+          <FilterSelect
             label="Price"
-            options={["", "$", "$$", "$$$", "$$$$"]}
+            options={["", "$", "$$", "$$$"]}
             value={filters.price}
             onChange={(event) => handleSelectionChange(event, "price")}
             name="price"
@@ -122,7 +124,9 @@ export default function Filters({ filters, setFilters }) {
                 onClick={() => {
                   setFilters({
                     city: "",
-                    category: "",
+                    type: "",
+                    state: "",
+                    status: "",
                     price: "",
                     sort: "",
                   });

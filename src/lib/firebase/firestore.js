@@ -1,4 +1,4 @@
-import { generateFakeRestaurantsAndReviews } from "@/src/lib/fakeRestaurants.js";
+import { generateFakeVenuesAndReviews } from "@/src/lib/fakeVenues.js";
 
 import {
   collection,
@@ -13,29 +13,25 @@ import {
   runTransaction,
   where,
   addDoc,
-  getFirestore,
 } from "firebase/firestore";
 
 import { db } from "@/src/lib/firebase/clientApp";
 
-export async function updateRestaurantImageReference(
-  restaurantId,
-  publicImageUrl
-) {
-  const restaurantRef = doc(collection(db, "restaurants"), restaurantId);
-  if (restaurantRef) {
-    await updateDoc(restaurantRef, { photo: publicImageUrl });
+export async function updateVenueImageReference(venueId, publicImageUrl) {
+  const venueRef = doc(collection(db, "venues"), venueId);
+  if (venueRef) {
+    await updateDoc(venueRef, { photo: publicImageUrl });
   }
 }
 
 const updateWithRating = async (
-    transaction,
-    docRef,
-    newRatingDocument,
-    review
+  transaction,
+  docRef,
+  newRatingDocument,
+  review
 ) => {
-  const restaurant = await transaction.get(docRef);
-  const data = restaurant.data();
+  const venue = await transaction.get(docRef);
+  const data = venue.data();
   const newNumRatings = data?.numRatings ? data.numRatings + 1 : 1;
   const newSumRating = (data?.sumRating || 0) + Number(review.rating);
   const newAverage = newSumRating / newNumRatings;
@@ -52,9 +48,9 @@ const updateWithRating = async (
   });
 };
 
-export async function addReviewToRestaurant(db, restaurantId, review) {
-  if (!restaurantId) {
-    throw new Error("No restaurant ID has been provided.");
+export async function addReviewToVenue(firestoreDb, venueId, review) {
+  if (!venueId) {
+    throw new Error("No venue ID has been provided.");
   }
 
   if (!review) {
@@ -62,30 +58,32 @@ export async function addReviewToRestaurant(db, restaurantId, review) {
   }
 
   try {
-    const docRef = doc(collection(db, "restaurants"), restaurantId);
+    const docRef = doc(collection(firestoreDb, "venues"), venueId);
     const newRatingDocument = doc(
-        collection(db, `restaurants/${restaurantId}/ratings`),
+      collection(firestoreDb, `venues/${venueId}/ratings`)
     );
 
-    // corrected line
-    await runTransaction(db, (transaction) =>
-        updateWithRating(transaction, docRef, newRatingDocument, review),
+    await runTransaction(firestoreDb, (transaction) =>
+      updateWithRating(transaction, docRef, newRatingDocument, review)
     );
   } catch (error) {
-    console.error(
-        "There was an error adding the rating to the restaurant",
-        error,
-    );
+    console.error("There was an error adding the rating to the venue", error);
     throw error;
   }
 }
 
-function applyQueryFilters(q, { category, city, price, sort }) {
-  if (category) {
-    q = query(q, where("category", "==", category));
+function applyQueryFilters(q, { type, city, state, status, price, sort }) {
+  if (type) {
+    q = query(q, where("type", "==", type));
   }
   if (city) {
     q = query(q, where("city", "==", city));
+  }
+  if (state) {
+    q = query(q, where("state", "==", state));
+  }
+  if (status) {
+    q = query(q, where("status", "==", status));
   }
   if (price) {
     q = query(q, where("price", "==", price.length));
@@ -98,37 +96,35 @@ function applyQueryFilters(q, { category, city, price, sort }) {
   return q;
 }
 
-export async function getRestaurants(db = db, filters = {}) {
-  let q = query(collection(db, "restaurants"));
+export async function getVenues(firestoreDb = db, filters = {}) {
+  let q = query(collection(firestoreDb, "venues"));
 
   q = applyQueryFilters(q, filters);
   const results = await getDocs(q);
-  return results.docs.map((doc) => {
+  return results.docs.map((docSnap) => {
     return {
-      id: doc.id,
-      ...doc.data(),
-      // Only plain objects can be passed to Client Components from Server Components
-      timestamp: doc.data().timestamp.toDate(),
+      id: docSnap.id,
+      ...docSnap.data(),
+      timestamp: docSnap.data().timestamp.toDate(),
     };
   });
 }
 
-export function getRestaurantsSnapshot(cb, filters = {}) {
+export function getVenuesSnapshot(cb, filters = {}) {
   if (typeof cb !== "function") {
     console.log("Error: The callback parameter is not a function");
     return;
   }
 
-  let q = query(collection(db, "restaurants"));
+  let q = query(collection(db, "venues"));
   q = applyQueryFilters(q, filters);
 
   return onSnapshot(q, (querySnapshot) => {
-    const results = querySnapshot.docs.map((doc) => {
+    const results = querySnapshot.docs.map((docSnap) => {
       return {
-        id: doc.id,
-        ...doc.data(),
-        // Only plain objects can be passed to Client Components from Server Components
-        timestamp: doc.data().timestamp.toDate(),
+        id: docSnap.id,
+        ...docSnap.data(),
+        timestamp: docSnap.data().timestamp.toDate(),
       };
     });
 
@@ -136,12 +132,12 @@ export function getRestaurantsSnapshot(cb, filters = {}) {
   });
 }
 
-export async function getRestaurantById(db, restaurantId) {
-  if (!restaurantId) {
-    console.log("Error: Invalid ID received: ", restaurantId);
+export async function getVenueById(firestoreDb, venueId) {
+  if (!venueId) {
+    console.log("Error: Invalid ID received: ", venueId);
     return;
   }
-  const docRef = doc(db, "restaurants", restaurantId);
+  const docRef = doc(firestoreDb, "venues", venueId);
   const docSnap = await getDoc(docRef);
   return {
     ...docSnap.data(),
@@ -149,9 +145,9 @@ export async function getRestaurantById(db, restaurantId) {
   };
 }
 
-export function getRestaurantSnapshotById(restaurantId, cb) {
-  if (!restaurantId) {
-    console.log("Error: Invalid ID received: ", restaurantId);
+export function getVenueSnapshotById(venueId, cb) {
+  if (!venueId) {
+    console.log("Error: Invalid ID received: ", venueId);
     return;
   }
 
@@ -160,7 +156,7 @@ export function getRestaurantSnapshotById(restaurantId, cb) {
     return;
   }
 
-  const docRef = doc(db, "restaurants", restaurantId);
+  const docRef = doc(db, "venues", venueId);
   return onSnapshot(docRef, (docSnap) => {
     cb({
       ...docSnap.data(),
@@ -169,63 +165,58 @@ export function getRestaurantSnapshotById(restaurantId, cb) {
   });
 }
 
-export async function getReviewsByRestaurantId(db, restaurantId) {
-  if (!restaurantId) {
-    console.log("Error: Invalid restaurantId received: ", restaurantId);
+export async function getReviewsByVenueId(firestoreDb, venueId) {
+  if (!venueId) {
+    console.log("Error: Invalid venueId received: ", venueId);
     return;
   }
 
   const q = query(
-    collection(db, "restaurants", restaurantId, "ratings"),
+    collection(firestoreDb, "venues", venueId, "ratings"),
     orderBy("timestamp", "desc")
   );
 
   const results = await getDocs(q);
-  return results.docs.map((doc) => {
+  return results.docs.map((docSnap) => {
     return {
-      id: doc.id,
-      ...doc.data(),
-      // Only plain objects can be passed to Client Components from Server Components
-      timestamp: doc.data().timestamp.toDate(),
+      id: docSnap.id,
+      ...docSnap.data(),
+      timestamp: docSnap.data().timestamp.toDate(),
     };
   });
 }
 
-export function getReviewsSnapshotByRestaurantId(restaurantId, cb) {
-  if (!restaurantId) {
-    console.log("Error: Invalid restaurantId received: ", restaurantId);
+export function getReviewsSnapshotByVenueId(venueId, cb) {
+  if (!venueId) {
+    console.log("Error: Invalid venueId received: ", venueId);
     return;
   }
 
   const q = query(
-    collection(db, "restaurants", restaurantId, "ratings"),
+    collection(db, "venues", venueId, "ratings"),
     orderBy("timestamp", "desc")
   );
   return onSnapshot(q, (querySnapshot) => {
-    const results = querySnapshot.docs.map((doc) => {
+    const results = querySnapshot.docs.map((docSnap) => {
       return {
-        id: doc.id,
-        ...doc.data(),
-        // Only plain objects can be passed to Client Components from Server Components
-        timestamp: doc.data().timestamp.toDate(),
+        id: docSnap.id,
+        ...docSnap.data(),
+        timestamp: docSnap.data().timestamp.toDate(),
       };
     });
     cb(results);
   });
 }
 
-export async function addFakeRestaurantsAndReviews() {
-  const data = await generateFakeRestaurantsAndReviews();
-  for (const { restaurantData, ratingsData } of data) {
+export async function addFakeVenuesAndReviews() {
+  const data = await generateFakeVenuesAndReviews();
+  for (const { venueData, ratingsData } of data) {
     try {
-      const docRef = await addDoc(
-        collection(db, "restaurants"),
-        restaurantData
-      );
+      const docRef = await addDoc(collection(db, "venues"), venueData);
 
       for (const ratingData of ratingsData) {
         await addDoc(
-          collection(db, "restaurants", docRef.id, "ratings"),
+          collection(db, "venues", docRef.id, "ratings"),
           ratingData
         );
       }

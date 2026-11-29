@@ -1,4 +1,18 @@
-@import url("https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,500;0,700;1,800&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Cause:wght@400;500;600;700&family=Fredericka+the+Great&family=Noto+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap");
+
+:root {
+  --bg: #2f3438;
+  --surface: #3a4046;
+  --surface-elevated: #454c53;
+  --text: #ffffff;
+  --text-muted: #c5ccd3;
+  --accent: #0d5eaf;
+  --accent-soft: #4a90d9;
+  --accent-deep: #0a4a8c;
+  --border: rgba(255, 255, 255, 0.18);
+  --star: #ffca28;
+  --danger-soft: #b2c1d4;
+}
 
 * {
   box-sizing: border-box;
@@ -7,19 +21,26 @@
 }
 
 body {
-  font-family:
-    "Roboto",
-    ui-sans-serif,
-    system-ui,
-    -apple-system;
+  font-family: "Noto Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  background-color: var(--bg);
+  color: var(--text);
 }
 
 ul {
   list-style-type: none;
 }
 
-h2 {
-  font-weight: normal;
+h1 {
+  font-family: "Fredericka the Great", cursive;
+  font-weight: 400;
+}
+
+h2,
+h3,
+h4,
+h5 {
+  font-family: "Cause", "Noto Sans", sans-serif;
+  font-weight: 600;
 }
 
 dialog {
@@ -35,7 +56,9 @@ dialog {
 
     border-width: 0px;
     border-radius: 0.75rem;
-    box-shadow: -7px 12px 14px 6px rgb(0 0 0 / 0.2);
+    box-shadow: -7px 12px 14px 6px rgb(0 0 0 / 0.35);
+    background-color: var(--surface);
+    color: var(--text);
 
     & article {
       background-color: unset;
@@ -51,12 +74,11 @@ dialog {
 
   & footer {
     padding-right: 20px;
-    padding-right: 20px;
   }
 
   &::backdrop {
-    background-color: #f6f7f9;
-    opacity: 0.8;
+    background-color: #1a1d20;
+    opacity: 0.75;
   }
 }
 
@@ -77,13 +99,13 @@ footer {
   }
 
   & .button--cancel {
-    color: rgb(178, 193, 212);
-    background-color: white;
+    color: var(--text-muted);
+    background-color: var(--surface-elevated);
     border-radius: 3px;
   }
 
   & .button--confirm {
-    background-color: rgb(255 111 0);
+    background-color: var(--accent);
     color: white;
     border-radius: 3px;
   }
@@ -97,12 +119,14 @@ footer {
 }
 
 header {
-  background-color: rgb(56 85 116);
-  color: white;
+  background: linear-gradient(90deg, var(--bg) 0%, var(--accent-deep) 100%);
+  color: var(--text);
   display: flex;
   justify-content: space-between;
-  padding: 0.8rem;
+  padding: 0.8rem 1.2rem;
   align-items: center;
+  border-bottom: 1px solid var(--border);
+
   & img {
     height: 2rem;
   }
@@ -136,8 +160,10 @@ header {
 
   color: white;
   text-decoration: none;
-  font-size: 1.25rem;
-  font-weight: 500;
+  font-family: "Fredericka the Great", cursive;
+  font-size: 1.6rem;
+  font-weight: 400;
+  letter-spacing: 0.02em;
 }
 
 .menu {
@@ -148,15 +174,14 @@ header {
 }
 
 .menu ul {
-  /* display: block; */
   left: calc(-220px * 0.9);
-  color: rgb(42 72 101);
+  color: var(--bg);
   background-color: white;
   box-shadow: 0 0 10px 0 rgb(0 0 0 / 50%);
 
   & li {
     padding: 10px;
-    border-bottom: 1px solid rgb(42 72 101 / 0.25);
+    border-bottom: 1px solid rgb(47 52 56 / 0.2);
   }
 
   & a {
@@ -165,7 +190,7 @@ header {
   }
 
   & li:has(a):hover {
-    background-color: rgb(42 72 101 / 0.05);
+    background-color: rgb(13 94 175 / 0.08);
   }
 
   & a:visited {
@@ -179,8 +204,6 @@ header {
 
 .profile {
   display: flex;
-  /* align-items: center;
-	justify-content: center; */
 
   & p {
     display: flex;
@@ -194,26 +217,28 @@ header {
 }
 
 .main__home {
-  background-color: rgb(178 193 212);
+  background:
+    radial-gradient(ellipse at top, rgb(13 94 175 / 0.25), transparent 55%),
+    var(--bg);
   min-height: 100vh;
 }
 
-.main__restaurant {
-  background-color: rgb(229 234 240);
+.main__venue {
+  background:
+    radial-gradient(ellipse at top, rgb(13 94 175 / 0.2), transparent 50%),
+    var(--bg);
   min-height: 90vh;
 }
 
 article {
   margin: 0 auto;
-  background-color: rgb(229 234 240);
+  background-color: var(--surface);
   padding: 20px 40px;
-}
-
-article {
   width: 75%;
+  border: 1px solid var(--border);
 }
 
-.restaurants {
+.venues {
   display: grid;
   margin-top: 20px;
   grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
@@ -221,19 +246,21 @@ article {
   gap: 40px;
 
   & li {
-    background: white;
+    background: var(--surface-elevated);
     max-width: 300px;
+    border: 1px solid var(--border);
   }
 
   & a {
-    color: black;
+    color: var(--text);
     display: flex;
     flex-direction: column;
     flex: 2 1 100%;
   }
 
   & h2 {
-    font-weight: normal;
+    font-family: "Cause", "Noto Sans", sans-serif;
+    font-weight: 600;
   }
 }
 
@@ -257,19 +284,20 @@ a {
   text-decoration: none;
 }
 
-.restaurant__meta {
+.venue__meta {
   display: flex;
   font-weight: 500;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 10px;
+  color: var(--text-muted);
 }
 
-.restaurant__details {
+.venue__details {
   padding: 20px;
 }
 
-.restaurant__rating {
+.venue__rating {
   padding: 5px 0;
   display: flex;
   align-items: center;
@@ -281,18 +309,19 @@ a {
   & svg {
     width: 2rem;
     height: 2rem;
-    color: rgb(255 202 40);
+    color: var(--star);
   }
 
   & span {
-    color: rgb(156 163 175);
+    color: var(--text-muted);
   }
 }
 
-.restaurant__review_summary {
-  max-width: "50vw";
-  height: "75px";
-  padding-top: "10px";
+.venue__review_summary {
+  max-width: 50vw;
+  min-height: 75px;
+  padding-top: 10px;
+  color: var(--text);
 }
 
 .img__section {
@@ -317,18 +346,28 @@ a {
   & span {
     color: inherit;
   }
+
+  & h2 {
+    font-family: "Cause", "Noto Sans", sans-serif;
+  }
 }
 
 .details__container {
-  --tw-gradient-from: #c60094 var(--tw-gradient-from-position);
-  --tw-gradient-to: rgb(56 85 116 / 0) var(--tw-gradient-to-position);
-  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
-  background-image: linear-gradient(to top right, var(--tw-gradient-stops));
+  background-image: linear-gradient(
+    to top right,
+    rgb(13 94 175 / 0.55),
+    rgb(47 52 56 / 0.15)
+  );
   position: absolute;
   right: 0;
   bottom: 0;
   left: 0;
-  background: rgb(24 25 26 / 50%);
+  background: linear-gradient(
+    to top,
+    rgb(24 25 26 / 0.85),
+    rgb(13 94 175 / 0.35),
+    transparent
+  );
   width: 100%;
   height: 100%;
 }
@@ -336,12 +375,12 @@ a {
 .reviews {
   & .review__item {
     padding: 40px;
-    border-bottom: 1px solid rgb(156 163 175 / 0.25);
+    border-bottom: 1px solid var(--border);
   }
 
   & time {
     font-size: 0.8rem;
-    color: darkgrey;
+    color: var(--text-muted);
   }
 }
 
@@ -363,7 +402,7 @@ a {
     --tw-shadow:
       0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
     cursor: pointer;
-    background-color: rgb(255 202 40);
+    background-color: var(--star);
     border-radius: 0.75rem;
     box-shadow:
       var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000),
@@ -379,7 +418,7 @@ a {
     box-shadow:
       var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000),
       var(--tw-shadow);
-    background-color: rgb(255 143 0);
+    background-color: var(--accent);
     border-radius: 9999px;
     cursor: pointer;
     height: 4rem;
@@ -398,11 +437,12 @@ a {
   padding: 20px;
   font-size: 17px;
   border: none;
-  border-bottom: 2px solid rgb(255 111 0);
+  border-bottom: 2px solid var(--accent);
   width: 100%;
+  background: transparent;
+  color: var(--text);
 }
 
-/* Thanks to: https://codepen.io/chris22smith/pen/MJzLJN */
 .star-rating {
   display: flex;
   flex-direction: row-reverse;
@@ -418,7 +458,7 @@ a {
 .radio-label {
   cursor: pointer;
   font-size: 0;
-  color: rgba(0, 0, 0, 0.2);
+  color: rgba(255, 255, 255, 0.25);
   transition: color 0.1s ease-in-out;
 }
 
@@ -429,13 +469,12 @@ a {
 }
 
 .radio-input:checked ~ .radio-label {
-  color: #ffc700;
-  color: gold;
+  color: var(--star);
 }
 
 .radio-label:hover,
 .radio-label:hover ~ .radio-label {
-  color: goldenrod;
+  color: var(--accent-soft);
 }
 
 .radio-input:checked + .radio-label:hover,
@@ -443,7 +482,7 @@ a {
 .radio-input:checked ~ .radio-label:hover,
 .radio-input:checked ~ .radio-label:hover ~ .radio-label,
 .radio-label:hover ~ .radio-input:checked ~ .radio-label {
-  color: darkgoldenrod;
+  color: var(--accent);
 }
 
 .average-rating {
@@ -479,11 +518,13 @@ a {
 }
 
 .filter-menu {
-  background-color: white;
+  background-color: var(--surface-elevated);
   border-radius: 3px;
-  border-bottom: 1px solid rgb(27 58 87);
+  border-bottom: 1px solid var(--accent);
+  color: var(--text);
 
   & summary {
+    font-family: "Cause", "Noto Sans", sans-serif;
     font-weight: bold;
     cursor: pointer;
     display: flex;
@@ -503,7 +544,7 @@ a {
     flex-direction: column;
     flex-grow: 1;
 
-    color: rgb(75 85 99);
+    color: var(--text-muted);
     font-size: 0.75rem;
     line-height: 1rem;
   }
@@ -519,7 +560,8 @@ a {
   }
 
   & select {
-    color: rgb(17 24 39);
+    color: var(--text);
+    background-color: var(--bg);
     font-size: 0.875rem;
     line-height: 1.25rem;
     padding-top: 1rem;
@@ -529,18 +571,19 @@ a {
     border: 0;
     border-bottom-width: 2px;
     border-style: solid;
-    border-color: #e5e7eb;
+    border-color: var(--accent-soft);
   }
 
   & p:first-child {
-    font-weight: 300;
+    font-family: "Cause", "Noto Sans", sans-serif;
+    font-weight: 500;
     font-size: 1.25rem;
     line-height: 1.75rem;
     margin-bottom: 2px;
   }
 
   & p:last-child {
-    color: rgb(42 72 101);
+    color: var(--accent-soft);
     font-weight: 600;
     font-size: 0.875rem;
     line-height: 1.25rem;
@@ -564,7 +607,7 @@ a {
     padding-bottom: 0.25rem;
     padding-left: 0.5rem;
     padding-right: 0.5rem;
-    background-color: rgb(71 98 130);
+    background-color: var(--accent);
     border-radius: 9999px;
     color: white;
     font-size: 0.95rem;
