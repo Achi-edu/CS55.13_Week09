@@ -66,6 +66,8 @@ export default function Filters({ filters, setFilters }) {
               "San Francisco",
               "Oakland",
               "Berkeley",
+              "Petaluma",
+              "Santa Cruz",
               "Los Angeles",
               "Portland",
               "Seattle",

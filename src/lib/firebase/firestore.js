@@ -1,4 +1,7 @@
-import { generateFakeVenuesAndReviews } from "@/src/lib/fakeVenues.js";
+import {
+  generateFakeVenuesAndReviews,
+  removedVenueNames,
+} from "@/src/lib/fakeVenues.js";
 
 import {
   collection,
@@ -8,6 +11,7 @@ import {
   doc,
   getDoc,
   updateDoc,
+  deleteDoc,
   orderBy,
   Timestamp,
   runTransaction,
@@ -210,8 +214,42 @@ export function getReviewsSnapshotByVenueId(venueId, cb) {
 
 export async function addFakeVenuesAndReviews() {
   const data = await generateFakeVenuesAndReviews();
+  const curatedNames = new Set(data.map(({ venueData }) => venueData.name));
+  const removeNames = new Set(removedVenueNames);
+
+  const existingSnap = await getDocs(collection(db, "venues"));
+  const existingByName = new Map();
+
+  for (const docSnap of existingSnap.docs) {
+    const name = docSnap.data().name;
+    existingByName.set(name, docSnap.id);
+
+    // Drop legacy / unwanted venues (e.g. Riverfront Pavilion)
+    if (removeNames.has(name) || !curatedNames.has(name)) {
+      try {
+        const ratingsSnap = await getDocs(
+          collection(db, "venues", docSnap.id, "ratings")
+        );
+        await Promise.all(ratingsSnap.docs.map((r) => deleteDoc(r.ref)));
+        await deleteDoc(docSnap.ref);
+        existingByName.delete(name);
+      } catch (e) {
+        console.error("Error removing venue", name, e);
+      }
+    }
+  }
+
   for (const { venueData, ratingsData } of data) {
     try {
+      const existingId = existingByName.get(venueData.name);
+
+      if (existingId) {
+        // Keep name unchanged (required by security rules); refresh photo + metadata
+        const { name: _name, timestamp: _ts, ...updatable } = venueData;
+        await updateDoc(doc(db, "venues", existingId), updatable);
+        continue;
+      }
+
       const docRef = await addDoc(collection(db, "venues"), venueData);
 
       for (const ratingData of ratingsData) {
@@ -221,7 +259,7 @@ export async function addFakeVenuesAndReviews() {
         );
       }
     } catch (e) {
-      console.log("There was an error adding the document");
+      console.log("There was an error adding/updating the document");
       console.error("Error adding document: ", e);
     }
   }

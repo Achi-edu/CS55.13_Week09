@@ -17,29 +17,36 @@ const VenueDetails = ({
 
       <div className="actions">
         {userId && (
-          <img
-            alt="review"
-            className="review"
-            onClick={() => {
-              setIsOpen(!isOpen);
-            }}
-            src="/review.svg"
-          />
-        )}
-        <label
-          onChange={(event) => handleVenueImage(event.target)}
-          htmlFor="upload-image"
-          className="add"
-        >
-          <input
-            name=""
-            type="file"
-            id="upload-image"
-            className="file-input hidden w-full h-full"
-          />
+          <>
+            <button
+              type="button"
+              className="action-btn review"
+              title="Write a review"
+              aria-label="Write a review"
+              onClick={() => {
+                setIsOpen(!isOpen);
+              }}
+            >
+              <i className="fa-solid fa-pen-to-square" aria-hidden="true" />
+            </button>
 
-          <img className="add-image" src="/add.svg" alt="Add image" />
-        </label>
+            <label
+              htmlFor="upload-image"
+              className="action-btn add"
+              title="Upload a new venue photo"
+              aria-label="Upload a new venue photo"
+            >
+              <input
+                type="file"
+                id="upload-image"
+                accept="image/*"
+                className="file-input"
+                onChange={(event) => handleVenueImage(event.target)}
+              />
+              <i className="fa-solid fa-camera" aria-hidden="true" />
+            </label>
+          </>
+        )}
       </div>
 
       <div className="details__container">

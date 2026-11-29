@@ -1,15 +1,23 @@
-@import url("https://fonts.googleapis.com/css2?family=Cause:wght@400;500;600;700&family=Fredericka+the+Great&family=Noto+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Contrail+One&family=Noto+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap");
+
+@font-face {
+  font-family: "Fredericka the Great";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/FrederickatheGreat-Regular.ttf") format("truetype");
+}
 
 :root {
-  --bg: #2f3438;
-  --surface: #3a4046;
-  --surface-elevated: #454c53;
-  --text: #ffffff;
-  --text-muted: #c5ccd3;
+  --bg: ivory;
+  --surface: transparent;
+  --surface-elevated: #ffffff;
+  --text: #2f3438;
+  --text-muted: #5a6168;
   --accent: #0d5eaf;
   --accent-soft: #4a90d9;
   --accent-deep: #0a4a8c;
-  --border: rgba(255, 255, 255, 0.18);
+  --border: rgba(47, 52, 56, 0.18);
   --star: #ffca28;
   --danger-soft: #b2c1d4;
 }
@@ -26,6 +34,10 @@ body {
   color: var(--text);
 }
 
+main {
+  background: transparent;
+}
+
 ul {
   list-style-type: none;
 }
@@ -39,46 +51,72 @@ h2,
 h3,
 h4,
 h5 {
-  font-family: "Cause", "Noto Sans", sans-serif;
-  font-weight: 600;
+  font-family: "Contrail One", cursive;
+  font-weight: 400;
 }
 
 dialog {
+  border: none;
+  padding: 0;
+  background: ivory;
+  color: #2f3438;
+
   &[open] {
     position: fixed;
-    width: 80vw;
-    height: 50vh;
+    width: min(560px, 90vw);
+    height: auto;
     min-height: 270px;
+    max-height: 80vh;
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
     z-index: 999;
-
-    border-width: 0px;
     border-radius: 0.75rem;
     box-shadow: -7px 12px 14px 6px rgb(0 0 0 / 0.35);
-    background-color: var(--surface);
-    color: var(--text);
-
-    & article {
-      background-color: unset;
-    }
+    background: ivory;
+    color: #2f3438;
+    opacity: 1;
   }
 
   & form {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
+    min-height: 270px;
     height: 100%;
+    background: ivory;
+    color: #2f3438;
+    padding: 1rem 1.25rem;
+    opacity: 1;
+  }
+
+  & header {
+    background: transparent;
+    color: #2f3438;
+    display: block;
+    padding: 0 0 0.75rem;
+    border: none;
+  }
+
+  & header h3 {
+    color: #2f3438;
+    font-family: "Contrail One", cursive;
+    font-size: 1.5rem;
+  }
+
+  & article {
+    background: ivory;
+    color: #2f3438;
+    flex: 1;
   }
 
   & footer {
-    padding-right: 20px;
+    background: ivory;
+    padding: 0.5rem 0 0;
   }
 
   &::backdrop {
-    background-color: #1a1d20;
-    opacity: 0.75;
+    background-color: rgb(0 0 0 / 0.65);
   }
 }
 
@@ -94,20 +132,39 @@ footer {
     font-size: 1rem;
     outline: 0;
     border: 0;
-    padding: 10px;
+    padding: 10px 14px;
     cursor: pointer;
+    transition:
+      background-color 0.15s ease,
+      color 0.15s ease,
+      box-shadow 0.15s ease,
+      transform 0.15s ease;
   }
 
   & .button--cancel {
-    color: var(--text-muted);
-    background-color: var(--surface-elevated);
+    color: #444;
+    background-color: #e8e8e8;
     border-radius: 3px;
+  }
+
+  & .button--cancel:hover,
+  & .button--cancel:focus-visible {
+    background-color: #d5d5d5;
+    color: #222;
+    box-shadow: 0 2px 6px rgb(0 0 0 / 0.15);
   }
 
   & .button--confirm {
     background-color: var(--accent);
     color: white;
     border-radius: 3px;
+  }
+
+  & .button--confirm:hover,
+  & .button--confirm:focus-visible {
+    background-color: var(--accent-deep);
+    box-shadow: 0 2px 8px rgb(13 94 175 / 0.35);
+    transform: translateY(-1px);
   }
 
   & menu {
@@ -118,9 +175,9 @@ footer {
   }
 }
 
-header {
-  background: linear-gradient(90deg, var(--bg) 0%, var(--accent-deep) 100%);
-  color: var(--text);
+header.site-header {
+  background: linear-gradient(90deg, #111111 0%, #478ab6 100%);
+  color: ivory;
   display: flex;
   justify-content: space-between;
   padding: 0.8rem 1.2rem;
@@ -175,18 +232,19 @@ header {
 
 .menu ul {
   left: calc(-220px * 0.9);
-  color: var(--bg);
+  color: #444;
   background-color: white;
   box-shadow: 0 0 10px 0 rgb(0 0 0 / 50%);
 
   & li {
     padding: 10px;
     border-bottom: 1px solid rgb(47 52 56 / 0.2);
+    color: #444;
   }
 
   & a {
     font-weight: bold;
-    color: unset;
+    color: #444;
   }
 
   & li:has(a):hover {
@@ -208,31 +266,29 @@ header {
   & p {
     display: flex;
     align-items: center;
+    color: ivory;
   }
 
   & a {
     display: flex;
     align-items: center;
+    color: ivory;
   }
 }
 
 .main__home {
-  background:
-    radial-gradient(ellipse at top, rgb(13 94 175 / 0.25), transparent 55%),
-    var(--bg);
+  background: transparent;
   min-height: 100vh;
 }
 
 .main__venue {
-  background:
-    radial-gradient(ellipse at top, rgb(13 94 175 / 0.2), transparent 50%),
-    var(--bg);
+  background: transparent;
   min-height: 90vh;
 }
 
 article {
   margin: 0 auto;
-  background-color: var(--surface);
+  background-color: transparent;
   padding: 20px 40px;
   width: 75%;
   border: 1px solid var(--border);
@@ -241,14 +297,20 @@ article {
 .venues {
   display: grid;
   margin-top: 20px;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
 
-  gap: 40px;
+  gap: 30px;
 
-  & li {
-    background: var(--surface-elevated);
-    max-width: 300px;
-    border: 1px solid var(--border);
+  & > li {
+    background: #e8e8e8;
+    max-width: 260px;
+    border: 1px solid #4b4b4b;
+    padding: 0.65em;
+    border-radius: 6px;
+  }
+
+  & > li:hover {
+    background-color: #dbe2e6;
   }
 
   & a {
@@ -259,8 +321,11 @@ article {
   }
 
   & h2 {
-    font-family: "Cause", "Noto Sans", sans-serif;
-    font-weight: 600;
+    font-family: "Contrail One", cursive;
+    font-weight: 400;
+    color: #2b2b2b;
+    font-size: 1.15rem;
+    line-height: 1.25;
   }
 }
 
@@ -268,9 +333,10 @@ article {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  max-height: 300px;
-  min-height: 300px;
+  max-height: 240px;
+  min-height: 240px;
   position: relative;
+  border: 1px solid #999;
 
   & img {
     width: 100%;
@@ -289,12 +355,13 @@ a {
   font-weight: 500;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 10px;
-  color: var(--text-muted);
+  margin-bottom: 6px;
+  color: #303030;
+  font-size: 0.9rem;
 }
 
 .venue__details {
-  padding: 20px;
+  padding: 10px 6px 4px;
 }
 
 .venue__rating {
@@ -340,36 +407,45 @@ a {
 .details {
   position: absolute;
   bottom: 0;
-  padding: 20px;
+  padding: 24px 20px 28px;
   color: white;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.55);
 
   & span {
     color: inherit;
   }
 
   & h2 {
-    font-family: "Cause", "Noto Sans", sans-serif;
+    font-family: "Contrail One", cursive;
+    font-weight: 400;
+  }
+
+  & p {
+    color: rgb(255 255 255 / 0.95);
   }
 }
 
 .details__container {
-  background-image: linear-gradient(
-    to top right,
-    rgb(13 94 175 / 0.55),
-    rgb(47 52 56 / 0.15)
-  );
   position: absolute;
   right: 0;
   bottom: 0;
   left: 0;
-  background: linear-gradient(
-    to top,
-    rgb(24 25 26 / 0.85),
-    rgb(13 94 175 / 0.35),
-    transparent
-  );
   width: 100%;
   height: 100%;
+  /* Left-origin wash so text on the left stays readable */
+  background: linear-gradient(
+    to right,
+    rgb(10 12 16 / 0.88) 0%,
+    rgb(10 12 16 / 0.72) 28%,
+    rgb(10 12 16 / 0.4) 52%,
+    rgb(10 12 16 / 0.12) 78%,
+    transparent 100%
+  );
+  pointer-events: none;
+}
+
+.details__container .details {
+  pointer-events: auto;
 }
 
 .reviews {
@@ -386,61 +462,68 @@ a {
 
 .actions {
   position: absolute;
-  z-index: 1;
-  bottom: -30px;
-
+  z-index: 2;
+  bottom: -28px;
   right: 0;
   display: flex;
   justify-content: flex-end;
-  & img {
-    height: 4rem;
-  }
+  align-items: center;
+  gap: 1rem;
+  padding-right: 1.5rem;
+}
 
-  .review {
-    --tw-ring-offset-shadow: 0 0 #0000;
-    --tw-ring-shadow: 0 0 #0000;
-    --tw-shadow:
-      0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
-    cursor: pointer;
-    background-color: var(--star);
-    border-radius: 0.75rem;
-    box-shadow:
-      var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000),
-      var(--tw-shadow);
-  }
+.action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid rgb(255 255 255 / 0.55);
+  border-radius: 9999px;
+  background: rgb(17 17 17 / 0.55);
+  color: ivory;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.25);
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease,
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
 
-  .add {
-    --tw-shadow:
-      0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
-    --tw-shadow-colored:
-      0 10px 15px -3px var(--tw-shadow-color),
-      0 4px 6px -4px var(--tw-shadow-color);
-    box-shadow:
-      var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000),
-      var(--tw-shadow);
-    background-color: var(--accent);
-    border-radius: 9999px;
-    cursor: pointer;
-    height: 4rem;
-  }
+.action-btn i {
+  font-size: 1.15rem;
+  line-height: 1;
+}
 
-  .add input {
-    display: none;
-  }
+.action-btn:hover,
+.action-btn:focus-visible {
+  background: rgb(13 94 175 / 0.9);
+  border-color: ivory;
+  color: white;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.3);
+  outline: 2px solid ivory;
+  outline-offset: 2px;
+}
 
-  :where(.review, .add) {
-    margin: 0 30px;
-  }
+.action-btn.add input {
+  display: none;
 }
 
 #review {
-  padding: 20px;
+  padding: 12px 4px;
   font-size: 17px;
   border: none;
   border-bottom: 2px solid var(--accent);
   width: 100%;
-  background: transparent;
-  color: var(--text);
+  background: ivory;
+  color: #2f3438;
+}
+
+#review::placeholder {
+  color: #6b7280;
 }
 
 .star-rating {
@@ -524,11 +607,15 @@ a {
   color: var(--text);
 
   & summary {
-    font-family: "Cause", "Noto Sans", sans-serif;
-    font-weight: bold;
+    font-family: "Contrail One", cursive;
+    font-weight: 400;
     cursor: pointer;
     display: flex;
     align-items: center;
+  }
+
+  & summary > img {
+    transform: rotate(90deg);
   }
 
   & form {
@@ -575,8 +662,8 @@ a {
   }
 
   & p:first-child {
-    font-family: "Cause", "Noto Sans", sans-serif;
-    font-weight: 500;
+    font-family: "Contrail One", cursive;
+    font-weight: 400;
     font-size: 1.25rem;
     line-height: 1.75rem;
     margin-bottom: 2px;

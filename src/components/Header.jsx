@@ -42,9 +42,9 @@ export default function Header({ initialUser }) {
   };
 
   return (
-    <header>
+    <header className="site-header">
       <Link href="/" className="logo">
-        <img src="/friendly-eats.svg" alt="VenueSoundboard" />
+        <img src="/venuesoundboard.svg" alt="VenueSoundboard" />
         VenueSoundboard
       </Link>
       {user ? (

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="VenueSoundboard">
+  <!-- Larger circle fully around noteheads, slightly wider than bases -->
+  <circle cx="32" cy="44" r="22" fill="#0D5EAF"/>
+
+  <g fill="#FFFFFF">
+    <!-- Left notehead (lower) -->
+    <ellipse cx="21" cy="50" rx="7.5" ry="5.2" transform="rotate(-28 21 50)"/>
+    <!-- Right notehead raised: bottom ~mid of left head -->
+    <ellipse cx="39" cy="43" rx="7.5" ry="5.2" transform="rotate(-28 39 43)"/>
+
+    <rect x="26.5" y="12" width="2.4" height="35.5" rx="0.5"/>
+    <rect x="44.5" y="12" width="2.4" height="28.5" rx="0.5"/>
+
+    <path d="M26.5 12h20.4l0.9 5.2H27.2z"/>
+  </g>
+</svg>
