@@ -28,10 +28,15 @@
   margin: 0;
 }
 
+html,
 body {
   font-family: "Noto Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
-  background-color: var(--bg);
+  background-color: #303c48;
   color: var(--text);
+}
+
+body {
+  min-height: 100vh;
 }
 
 main {
