@@ -20,16 +20,15 @@ export default function ReviewsListClient({
     <article>
       <ul className="reviews">
         {reviews.length > 0 ? (
-          <ul>
-            {reviews.map((review) => (
-              <Review
-                key={review.id}
-                rating={review.rating}
-                text={review.text}
-                timestamp={review.timestamp}
-              />
-            ))}
-          </ul>
+          reviews.map((review) => (
+            <Review
+              key={review.id}
+              rating={review.rating}
+              text={review.text}
+              timestamp={review.timestamp}
+              photo={review.photo}
+            />
+          ))
         ) : (
           <p>
             This venue has not been reviewed yet,{" "}

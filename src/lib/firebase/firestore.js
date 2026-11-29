@@ -28,6 +28,49 @@ export async function updateVenueImageReference(venueId, publicImageUrl) {
   }
 }
 
+/** Recompute venue avgRating / numRatings / sumRating from the ratings subcollection. */
+export async function recomputeVenueAggregates(firestoreDb = db, venueId) {
+  if (!venueId) {
+    throw new Error("No venue ID has been provided.");
+  }
+
+  const ratingsSnap = await getDocs(
+    collection(firestoreDb, "venues", venueId, "ratings")
+  );
+  let sumRating = 0;
+  ratingsSnap.forEach((ratingDoc) => {
+    sumRating += Number(ratingDoc.data().rating) || 0;
+  });
+  const numRatings = ratingsSnap.size;
+  const avgRating = numRatings ? sumRating / numRatings : 0;
+
+  await updateDoc(doc(firestoreDb, "venues", venueId), {
+    sumRating,
+    numRatings,
+    avgRating,
+  });
+
+  return { sumRating, numRatings, avgRating };
+}
+
+export async function updateVenueDetails(venueId, updates) {
+  if (!venueId) {
+    throw new Error("No venue ID has been provided.");
+  }
+
+  const {
+    name: _name,
+    avgRating: _avg,
+    numRatings: _num,
+    sumRating: _sum,
+    timestamp: _ts,
+    id: _id,
+    ...allowed
+  } = updates;
+
+  await updateDoc(doc(db, "venues", venueId), allowed);
+}
+
 const updateWithRating = async (
   transaction,
   docRef,
@@ -36,8 +79,13 @@ const updateWithRating = async (
 ) => {
   const venue = await transaction.get(docRef);
   const data = venue.data();
+  const ratingValue = Number(review.rating);
+  if (!Number.isFinite(ratingValue) || ratingValue < 1 || ratingValue > 5) {
+    throw new Error("A valid star rating (1–5) is required.");
+  }
+
   const newNumRatings = data?.numRatings ? data.numRatings + 1 : 1;
-  const newSumRating = (data?.sumRating || 0) + Number(review.rating);
+  const newSumRating = (data?.sumRating || 0) + ratingValue;
   const newAverage = newSumRating / newNumRatings;
 
   transaction.update(docRef, {
@@ -46,8 +94,11 @@ const updateWithRating = async (
     avgRating: newAverage,
   });
 
+  const { photo, ...rest } = review;
   transaction.set(newRatingDocument, {
-    ...review,
+    ...rest,
+    rating: ratingValue,
+    ...(photo ? { photo } : {}),
     timestamp: Timestamp.fromDate(new Date()),
   });
 };
@@ -244,9 +295,18 @@ export async function addFakeVenuesAndReviews() {
       const existingId = existingByName.get(venueData.name);
 
       if (existingId) {
-        // Keep name unchanged (required by security rules); refresh photo + metadata
-        const { name: _name, timestamp: _ts, ...updatable } = venueData;
+        // Keep name unchanged (required by security rules); refresh photo + metadata.
+        // Do not overwrite aggregates from seed — recompute from real ratings docs.
+        const {
+          name: _name,
+          timestamp: _ts,
+          avgRating: _avg,
+          numRatings: _num,
+          sumRating: _sum,
+          ...updatable
+        } = venueData;
         await updateDoc(doc(db, "venues", existingId), updatable);
+        await recomputeVenueAggregates(db, existingId);
         continue;
       }
 

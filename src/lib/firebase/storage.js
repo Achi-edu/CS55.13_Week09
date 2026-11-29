@@ -14,19 +14,36 @@ export async function updateVenueImage(venueId, image) {
       throw new Error("A valid image has not been provided.");
     }
 
-    const publicImageUrl = await uploadImage(venueId, image);
+    const publicImageUrl = await uploadImage(
+      `images/${venueId}/${image.name}`,
+      image
+    );
     await updateVenueImageReference(venueId, publicImageUrl);
 
     return publicImageUrl;
   } catch (error) {
     console.error("Error processing request:", error);
+    throw error;
   }
 }
 
-async function uploadImage(venueId, image) {
-  const filePath = `images/${venueId}/${image.name}`;
+/** Upload a review photo; returns the public download URL (does not write Firestore). */
+export async function uploadReviewImage(venueId, image) {
+  if (!venueId) {
+    throw new Error("No venue ID has been provided.");
+  }
+
+  if (!image || !image.name) {
+    throw new Error("A valid image has not been provided.");
+  }
+
+  const safeName = image.name.replace(/[^\w.\-]+/g, "_");
+  const filePath = `images/${venueId}/reviews/${Date.now()}_${safeName}`;
+  return uploadImage(filePath, image);
+}
+
+async function uploadImage(filePath, image) {
   const newImageRef = ref(storage, filePath);
   await uploadBytesResumable(newImageRef, image);
-
   return await getDownloadURL(newImageRef);
 }

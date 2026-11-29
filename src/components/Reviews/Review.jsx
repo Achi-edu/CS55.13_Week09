@@ -1,10 +1,13 @@
 import renderStars from "@/src/components/Stars.jsx";
 
-export function Review({ rating, text, timestamp }) {
+export function Review({ rating, text, timestamp, photo }) {
   return (
     <li className="review__item">
       <ul className="venue__rating">{renderStars(rating)}</ul>
       <p>{text}</p>
+      {photo ? (
+        <img src={photo} alt="Review photo" className="review__photo" />
+      ) : null}
 
       <time>
         {new Intl.DateTimeFormat("en-GB", {

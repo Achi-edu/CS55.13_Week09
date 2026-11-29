@@ -1,4 +1,4 @@
-// Venue metadata, image upload, and open-review actions
+// Venue metadata and action buttons (review + edit venue)
 
 import React from "react";
 import renderStars from "@/src/components/Stars.jsx";
@@ -6,9 +6,9 @@ import renderStars from "@/src/components/Stars.jsx";
 const VenueDetails = ({
   venue,
   userId,
-  handleVenueImage,
-  setIsOpen,
-  isOpen,
+  setIsReviewOpen,
+  isReviewOpen,
+  setIsEditOpen,
   children,
 }) => {
   return (
@@ -24,27 +24,21 @@ const VenueDetails = ({
               title="Write a review"
               aria-label="Write a review"
               onClick={() => {
-                setIsOpen(!isOpen);
+                setIsReviewOpen(!isReviewOpen);
               }}
             >
               <i className="fa-solid fa-pen-to-square" aria-hidden="true" />
             </button>
 
-            <label
-              htmlFor="upload-image"
-              className="action-btn add"
-              title="Upload a new venue photo"
-              aria-label="Upload a new venue photo"
+            <button
+              type="button"
+              className="action-btn edit"
+              title="Edit venue details"
+              aria-label="Edit venue details"
+              onClick={() => setIsEditOpen(true)}
             >
-              <input
-                type="file"
-                id="upload-image"
-                accept="image/*"
-                className="file-input"
-                onChange={(event) => handleVenueImage(event.target)}
-              />
-              <i className="fa-solid fa-camera" aria-hidden="true" />
-            </label>
+              <i className="fa-solid fa-pen" aria-hidden="true" />
+            </button>
           </>
         )}
       </div>
@@ -54,9 +48,9 @@ const VenueDetails = ({
           <h2>{venue.name}</h2>
 
           <div className="venue__rating">
-            <ul>{renderStars(venue.avgRating)}</ul>
+            <ul>{renderStars(venue.avgRating || 0)}</ul>
 
-            <span>({venue.numRatings})</span>
+            <span>({venue.numRatings || 0})</span>
           </div>
 
           <p>
@@ -68,7 +62,7 @@ const VenueDetails = ({
           <p>
             {venue.agePolicy} · {venue.foodOptions}
           </p>
-          <p>{"$".repeat(venue.price)}</p>
+          <p>{"$".repeat(venue.price || 1)}</p>
           {children}
         </div>
       </div>

@@ -36,11 +36,13 @@ export default function Filters({ filters, setFilters }) {
     <section className="filter">
       <details className="filter-menu">
         <summary>
-          <img src="/filter.svg" alt="filter" />
-          <div>
+          <div className="filter-menu__heading">
             <p>Venues</p>
             <p>Sorted by {filters.sort || "Rating"}</p>
           </div>
+          <span className="filter-trigger" title="filter" aria-label="filter">
+            <img src="/filter.svg" alt="" />
+          </span>
         </summary>
 
         <form

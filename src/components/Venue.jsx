@@ -4,12 +4,17 @@
 
 import { React, useState, useEffect, Suspense } from "react";
 import dynamic from "next/dynamic";
-import { getVenueSnapshotById } from "@/src/lib/firebase/firestore.js";
+import {
+  getVenueSnapshotById,
+  recomputeVenueAggregates,
+} from "@/src/lib/firebase/firestore.js";
 import { useUser } from "@/src/lib/getUser";
 import VenueDetails from "@/src/components/VenueDetails.jsx";
-import { updateVenueImage } from "@/src/lib/firebase/storage.js";
 
 const ReviewDialog = dynamic(() => import("@/src/components/ReviewDialog.jsx"));
+const EditVenueDialog = dynamic(
+  () => import("@/src/components/EditVenueDialog.jsx")
+);
 
 export default function Venue({
   id,
@@ -18,7 +23,8 @@ export default function Venue({
   children,
 }) {
   const [venueDetails, setVenueDetails] = useState(initialVenue);
-  const [isOpen, setIsOpen] = useState(false);
+  const [isReviewOpen, setIsReviewOpen] = useState(false);
+  const [isEditOpen, setIsEditOpen] = useState(false);
 
   const userId = useUser()?.uid || initialUserId;
   const [review, setReview] = useState({
@@ -30,19 +36,13 @@ export default function Venue({
     setReview({ ...review, [name]: value });
   };
 
-  async function handleVenueImage(target) {
-    const image = target.files ? target.files[0] : null;
-    if (!image) {
-      return;
-    }
-
-    const imageURL = await updateVenueImage(id, image);
-    setVenueDetails({ ...venueDetails, photo: imageURL });
-  }
-
-  const handleClose = () => {
-    setIsOpen(false);
+  const handleReviewClose = () => {
+    setIsReviewOpen(false);
     setReview({ rating: 0, text: "" });
+  };
+
+  const handleEditClose = () => {
+    setIsEditOpen(false);
   };
 
   useEffect(() => {
@@ -51,26 +51,49 @@ export default function Venue({
     });
   }, [id]);
 
+  // Keep venue.avgRating aligned with the ratings subcollection
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        await recomputeVenueAggregates(undefined, id);
+      } catch (error) {
+        if (!cancelled) {
+          console.error("Could not sync venue rating aggregates", error);
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [id]);
+
   return (
     <>
       <VenueDetails
         venue={venueDetails}
         userId={userId}
-        handleVenueImage={handleVenueImage}
-        setIsOpen={setIsOpen}
-        isOpen={isOpen}
+        setIsReviewOpen={setIsReviewOpen}
+        isReviewOpen={isReviewOpen}
+        setIsEditOpen={setIsEditOpen}
       >
         {children}
       </VenueDetails>
       {userId && (
         <Suspense fallback={<p>Loading...</p>}>
           <ReviewDialog
-            isOpen={isOpen}
-            handleClose={handleClose}
+            isOpen={isReviewOpen}
+            handleClose={handleReviewClose}
             review={review}
             onChange={onChange}
             userId={userId}
             id={id}
+          />
+          <EditVenueDialog
+            isOpen={isEditOpen}
+            handleClose={handleEditClose}
+            venue={venueDetails}
+            venueId={id}
           />
         </Suspense>
       )}
