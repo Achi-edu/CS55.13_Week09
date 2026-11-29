@@ -915,7 +915,7 @@ ul.reviews {
 
   & select {
     color: var(--text);
-    background-color: var(--bg);
+    background-color: #fff;
     font-size: 0.875rem;
     line-height: 1.25rem;
     padding-top: 1rem;
