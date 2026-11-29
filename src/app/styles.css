@@ -853,8 +853,8 @@ ul.reviews {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 2.75rem;
-    height: 2.75rem;
+    width: 3rem;
+    height: 3rem;
     border: 1px solid var(--accent);
     border-radius: 0.5rem;
     background: ivory;
@@ -873,10 +873,11 @@ ul.reviews {
   }
 
   & .filter-trigger img {
-    height: 1.6rem;
-    width: 1.6rem;
+    height: 2.9rem;
+    width: 2.9rem;
     max-width: none;
     display: block;
+    transform: rotate(90deg);
   }
 
   &[open] .filter-trigger {
