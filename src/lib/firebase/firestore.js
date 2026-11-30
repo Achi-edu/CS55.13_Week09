@@ -271,23 +271,39 @@ export async function addFakeVenuesAndReviews() {
   const existingSnap = await getDocs(collection(db, "venues"));
   const existingByName = new Map();
 
+  const deleteVenueTree = async (venueId) => {
+    const ratingsSnap = await getDocs(
+      collection(db, "venues", venueId, "ratings")
+    );
+    await Promise.all(ratingsSnap.docs.map((r) => deleteDoc(r.ref)));
+    await deleteDoc(doc(db, "venues", venueId));
+  };
+
   for (const docSnap of existingSnap.docs) {
     const name = docSnap.data().name;
-    existingByName.set(name, docSnap.id);
 
     // Drop legacy / unwanted venues (e.g. Riverfront Pavilion)
     if (removeNames.has(name) || !curatedNames.has(name)) {
       try {
-        const ratingsSnap = await getDocs(
-          collection(db, "venues", docSnap.id, "ratings")
-        );
-        await Promise.all(ratingsSnap.docs.map((r) => deleteDoc(r.ref)));
-        await deleteDoc(docSnap.ref);
+        await deleteVenueTree(docSnap.id);
         existingByName.delete(name);
       } catch (e) {
         console.error("Error removing venue", name, e);
       }
+      continue;
     }
+
+    // Keep one doc per curated name; delete duplicates (e.g. Berkeley Square x2)
+    if (existingByName.has(name)) {
+      try {
+        await deleteVenueTree(docSnap.id);
+      } catch (e) {
+        console.error("Error removing duplicate venue", name, e);
+      }
+      continue;
+    }
+
+    existingByName.set(name, docSnap.id);
   }
 
   for (const { venueData, ratingsData } of data) {

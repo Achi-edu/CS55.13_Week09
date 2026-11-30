@@ -69,7 +69,7 @@ const bayAreaVenues = [
     foodOptions: "full bar + snacks",
     status: "open",
     closedYear: null,
-    photo: "/venues/the-independent.jpg",
+    photo: "/venues/the-independent.jpg?v=2",
   },
   {
     name: "Great American Music Hall",
@@ -159,7 +159,7 @@ const bayAreaVenues = [
     foodOptions: "full bar + snacks",
     status: "open",
     closedYear: null,
-    photo: "/venues/the-chapel.jpg",
+    photo: "/venues/the-chapel.jpg?v=2",
   },
   {
     name: "Greek Theatre",
