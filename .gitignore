@@ -3,4 +3,8 @@
 node_modules/
 .env
 .env.local
-CREATORS_STATEMENT.md
+notes/
+
+*.md
+!readme.md
+!README.md
