@@ -24,7 +24,7 @@ export default async function VenuePage(props) {
   );
 
   return (
-    <main className="main__venue">
+    <div className="main__venue">
       <Venue
         id={params.id}
         initialVenue={venue}
@@ -39,6 +39,6 @@ export default async function VenuePage(props) {
       >
         <ReviewsList venueId={params.id} userId={currentUser?.uid || ""} />
       </Suspense>
-    </main>
+    </div>
   );
 }

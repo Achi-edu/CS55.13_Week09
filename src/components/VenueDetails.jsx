@@ -1,5 +1,5 @@
-import Link from "next/link";
 import RatingDisplay from "@/src/components/RatingDisplay.jsx";
+import BackToExplore from "@/src/components/BackToExplore.jsx";
 
 const VenueDetails = ({
   venue,
@@ -16,9 +16,7 @@ const VenueDetails = ({
   return (
     <section className="venue-detail">
       <div className="page-container venue-detail__nav">
-        <Link href="/" className="back-link">
-          ← Explore venues
-        </Link>
+        <BackToExplore />
       </div>
 
       <div className="venue-hero">
@@ -26,6 +24,10 @@ const VenueDetails = ({
           className="venue-hero__media"
           src={venue.photo || "/venuesoundboard.svg"}
           alt=""
+          onError={(event) => {
+            event.currentTarget.onerror = null;
+            event.currentTarget.src = "/venuesoundboard.svg";
+          }}
         />
         <div className="venue-hero__scrim" aria-hidden="true" />
         <div className="page-container venue-hero__content">

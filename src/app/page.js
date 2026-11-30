@@ -21,8 +21,8 @@ export default async function Home(props) {
     searchParams
   );
   return (
-    <main className="main__home">
+    <div className="main__home">
       <VenueListings initialVenues={venues} searchParams={searchParams} />
-    </main>
+    </div>
   );
 }

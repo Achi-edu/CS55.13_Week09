@@ -18,6 +18,10 @@ const VenueItem = ({ venue }) => (
           src={venue.photo || "/venuesoundboard.svg"}
           alt=""
           loading="lazy"
+          onError={(event) => {
+            event.currentTarget.onerror = null;
+            event.currentTarget.src = "/venuesoundboard.svg";
+          }}
         />
       </div>
       <div className="venue-card__content">

@@ -1,69 +1,69 @@
 # VenueSoundboard UI / Accessibility Implementation Report
 
-## Changed files and theme decisions
+**Status:** Option B dark UI/accessibility pass is implemented on `main` (commit `96f2300` and follow-up gap fixes). Architecture, Firebase data model, auth, permissions, and Fredericka logo font are preserved.
+
+## 1. Changed files and major decisions
 
 ### Theme / foundation
-- `src/app/styles.css` — full Option B dark token system (`--color-*`), Source Sans 3 UI typography, shared buttons/fields/focus, page container, directory grid, stacked mobile hero, dark dialogs, reduced-motion rules.
-- `src/app/layout.js` — `id="main-content"` for skip link.
+- `src/app/styles.css` — Option B tokens (`#202A33` canvas, `#192229` header/inputs, `#27333D` surfaces, `#1765A5` primary, `#E8B44E` rating/focus, etc.), Source Sans 3 UI type, shared `.btn` / `.field` / `:focus-visible`, page container, responsive directory + stacked mobile hero, dark dialogs, `prefers-reduced-motion`.
+- `src/app/layout.js` — `id="main-content"` for skip link; single layout `<main>`.
 
 ### Logo font preservation
-- Fredericka the Great remains self-hosted via `@font-face` and is applied **only** through `--font-logo` / `.logo span`.
-- Global headings/body use Source Sans 3; no global rule applies Fredericka or Contrail One to UI chrome.
+- Fredericka the Great remains self-hosted (`/fonts/FrederickatheGreat-Regular.ttf`) via `@font-face`.
+- Applied **only** via `--font-logo` → `.logo span`. Global UI uses Source Sans 3; Fredericka is not applied to headings or body.
 
-### New / updated components
-- `src/components/RatingDisplay.jsx` — shared read-only ratings (aggregate + per-review), `Not yet rated`, visually hidden announcement, compact/large sizes.
-- `src/components/RatingPicker.jsx` — accessible radio group (`fieldset`/`legend`), 44px targets, hover preview, live selection feedback.
-- `src/components/Stars.jsx` — compatibility re-export of `RatingDisplay`.
-- `src/components/Header.jsx` — solid dark header, skip link, accessible account menu (`aria-expanded`, Escape/outside close, focus return).
-- `src/components/Filters.jsx` — Explore venues H1, Filters toggle with count, independent Sort, compact panel (no decorative field icons), Clear all / Apply filters, chips.
-- `src/components/Tag.jsx` — chip remove named `Remove {value} filter`.
-- `src/components/VenueListings.jsx` — dark cards, 4:3 images, metadata, empty state + clear filters.
-- `src/components/VenueDetails.jsx` — back link, full-bleed hero + left wash, labeled Write a review / Edit venue, description, stacked mobile layout via CSS.
-- `src/components/Venue.jsx` — passes venue name into review dialog.
-- `src/components/ReviewDialog.jsx` / `EditVenueDialog.jsx` — shared dark dialog shell, close button, sentence-case actions, file upload affordances, no backdrop auto-dismiss of edits.
-- `src/components/Reviews/*` — dark review cards, community heading with count, AI summary section styling/attribution.
+### Components
+| File | Role |
+| --- | --- |
+| `RatingDisplay.jsx` | Shared read-only ratings; `Not yet rated`; SR-friendly text |
+| `RatingPicker.jsx` | Accessible radio group, 44px targets, selection feedback |
+| `Stars.jsx` | Re-export of `RatingDisplay` |
+| `Header.jsx` | Solid dark header, skip link, accessible account menu |
+| `Filters.jsx` / `Tag.jsx` | Explore venues H1, Filters + count, independent sort, compact panel, chips |
+| `VenueListings.jsx` | Dark cards, 4:3 photos, empty state, image `onError` fallback |
+| `VenueDetails.jsx` | Hero + labeled CTAs; stacked mobile via CSS |
+| `BackToExplore.jsx` | History back to preserve filter/sort query when possible |
+| `ReviewDialog.jsx` / `EditVenueDialog.jsx` | Shared dark dialogs, close control, upload UX |
+| `Reviews/*` | Community heading + count; AI summary section |
+| `app/page.js`, `app/venue/[id]/page.jsx` | Removed nested `<main>` (layout owns the landmark) |
 
-## Screen improvements
+## 2. Five screens + mobile
 
 | Screen | Desktop | Mobile |
 | --- | --- | --- |
-| Directory | Dark cards, toolbar (title / Filters / count / sort), compact filter panel | Single column ≤575px; stacked toolbar controls |
-| Filters | 3-column grid, no large decorative icons | 1–2 columns; full-width actions |
-| Venue detail | Aligned hero overlay, labeled CTAs, AI summary + reviews below | Stacked photo then content panel; full-width primary CTA |
-| Add review | Compact dark dialog ~520px, textarea, rating group, optional photo | Near-full width; 44px controls |
-| Edit venue | Wider dark dialog, 16:9 preview, 2-col fields | Single-column fields |
+| Directory | Dark cards, toolbar (title / Filters / count / sort) | 1 col ≤575px; stacked controls |
+| Filters | 3-col grid, no decorative field icons | 1–2 cols; full-width actions |
+| Detail | Left wash hero, Write a review / Edit venue, AI + reviews | Stacked photo → content; full-width primary |
+| Add review | ~520px dark dialog, textarea, rating group | Near-full width; 44px controls |
+| Edit venue | ~720px, 16:9 preview, 2-col fields | Single-column fields |
 
-## Functionality preserved / left out
+## 3. Functionality preserved / left out
 
-**Preserved:** Auth (Google), sample seed import, Firestore filters/sort, venue detail live snapshot, review create + optional photo, venue edit + photo replace, rating aggregates recompute, Gemini summary, closed venue status, permissions (UI gated; rules unchanged).
+**Preserved:** Google auth, sample seed, filters/sort URL state, live venue snapshot, review create + photo, venue edit + photo, rating aggregates, Gemini summary, closed status, Firestore/storage rules unchanged.
 
-**Not added (scope):** Venue search box (no existing search service), review sort control (ordering remains most recent), mobile filter drawer, new backend/schema fields, second theme, hamburger nav.
+**Not added (scope):** Search box, review sort UI, filter drawer, new schema/API, second theme, hamburger nav, unsaved-changes confirm on Escape.
 
-**Small intentional UX changes:** Sort is independent of Clear all; filter Apply collapses panel and returns focus to Filters; dialog backdrop click no longer discards edits (Cancel/Close/Escape via native dialog still apply).
+**Small UX deltas:** Clear all keeps sort; Apply collapses panel + focus Filters; backdrop click does not discard dialog edits; Explore back prefers `history.back()`.
 
-## Verification performed
+## 4. Verification actually performed
 
-| Check | Result |
+| Check | Outcome |
 | --- | --- |
-| `npm run build` | Passed (Next.js 16.0.7). Pre-existing warnings: invalid `eslint` key in `next.config.js`; stale `baseline-browser-mapping` notice. |
-| Lint (`npm run lint`) | Not re-run end-to-end in this pass (prettier/next lint scripts exist; not executed after final edits). |
-| Automated axe / Lighthouse | Not run (no CI harness wired in this session). |
-| Manual keyboard / screen reader | Not run on a physical device in this session. |
-| Viewport / device matrix (320–1440, iOS Safari, Android Chrome) | Not interactively verified in browser automation this session; responsive CSS breakpoints implemented for 1023 / 767 / 575. |
-| Software keyboard / actual touch | Untested on real devices. |
+| `npm run build` | **Pass** (Next.js 16.0.7). Pre-existing warnings: `eslint` key in `next.config.js`; stale `baseline-browser-mapping`. |
+| `npm run lint:next` | **Pre-existing failure:** Next 16 CLI treats script as invalid project dir (`.../Week09/lint`). Not introduced by this UI work. |
+| Prettier lint | Not run in this pass. |
+| Lighthouse / axe | **Not run** (no automated a11y CI in repo). |
+| Manual keyboard / SR | **Not run** on a real device in this session. |
+| Viewport matrix 320–1440 + devices | CSS breakpoints at 1023 / 767 / 575 implemented; **not** interactively swept in browser automation this session. |
+| Software keyboard | **Untested** on real iOS/Android. |
+| Production | Prior deploy of Option B (`96f2300`) completed; gap fixes in this follow-up may need a separate push/deploy if not yet shipped. |
 
-## Limitations / deviations / follow-up
+## 5. Limitations, deviations, follow-up
 
-1. **Filter live updates:** Selects still update URL/query state immediately (existing behavior). Apply primarily collapses the panel rather than introducing a separate draft state machine.
-2. **Fractional stars:** Partial fills use SVG clip paths; very dense grids may still prefer integer floors visually while the numeric average remains authoritative.
-3. **Dialog Escape:** Native `<dialog>` Escape closes without a custom unsaved-changes confirm.
-4. **AI summary:** Still regenerates per request (existing architecture); failure shows a status line and does not block reviews.
-5. **Nested `<main>`:** Home/venue pages still render a `<main>` inside the layout `<main>` (pre-existing pattern); not refactored to avoid unrelated route churn.
-6. **Deploy:** This report covers local implementation/build verification only; production deploy was not part of the final verification step unless performed separately.
+1. Filter selects still apply live to URL state (assignment behavior); Apply mainly collapses the panel.
+2. Native `<dialog>` Escape closes without custom unsaved-changes prompt.
+3. AI summary still regenerates per request; errors do not block reviews.
+4. Fractional star fills are approximate; numeric average remains authoritative.
+5. Full WCAG 2.2 AA is a target, not a certified claim—manual/automated a11y still needed.
 
-## Suggested follow-up
-
-- Run Lighthouse + axe on directory, detail, both dialogs.
-- Manual keyboard pass (Tab order, rating arrows, account menu, dialog focus restore).
-- Real-device checks for iOS Safari zoom on inputs and keyboard occlusion in dialogs.
-- Optional: draft/apply filter state if product owners want non-live filtering.
+**Suggested follow-up:** Lighthouse + axe on directory/detail/dialogs; keyboard pass; real-device Safari/Chrome; optional draft/apply filter state; fix `next lint` script for Next 16.
