@@ -74,7 +74,6 @@ export default function Venue({
         venue={venueDetails}
         userId={userId}
         setIsReviewOpen={setIsReviewOpen}
-        isReviewOpen={isReviewOpen}
         setIsEditOpen={setIsEditOpen}
       >
         {children}
@@ -88,6 +87,7 @@ export default function Venue({
             onChange={onChange}
             userId={userId}
             id={id}
+            venueName={venueDetails?.name || ""}
           />
           <EditVenueDialog
             isOpen={isEditOpen}

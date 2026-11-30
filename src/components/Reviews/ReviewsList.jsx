@@ -15,26 +15,30 @@ export default async function ReviewsList({ venueId, userId }) {
   );
 
   return (
-    <ReviewsListClient
-      initialReviews={reviews}
-      venueId={venueId}
-      userId={userId}
-    />
+    <div className="page-container">
+      <ReviewsListClient
+        initialReviews={reviews}
+        venueId={venueId}
+        userId={userId}
+      />
+    </div>
   );
 }
 
 export function ReviewsListSkeleton({ numReviews }) {
+  const count = Math.max(Number(numReviews) || 2, 1);
   return (
-    <article>
-      <ul className="reviews">
-        <ul>
-          {Array(numReviews)
+    <div className="page-container">
+      <section className="reviews-section" aria-busy="true">
+        <h2>Community reviews</h2>
+        <ul className="reviews">
+          {Array(count)
             .fill(0)
-            .map((value, index) => (
+            .map((_, index) => (
               <ReviewSkeleton key={`loading-review-${index}`} />
             ))}
         </ul>
-      </ul>
-    </article>
+      </section>
+    </div>
   );
 }

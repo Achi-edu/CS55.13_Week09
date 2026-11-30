@@ -1,70 +1,84 @@
-// Venue metadata and action buttons (review + edit venue)
-
-import React from "react";
-import renderStars from "@/src/components/Stars.jsx";
+import Link from "next/link";
+import RatingDisplay from "@/src/components/RatingDisplay.jsx";
 
 const VenueDetails = ({
   venue,
   userId,
   setIsReviewOpen,
-  isReviewOpen,
   setIsEditOpen,
   children,
 }) => {
+  const closedLabel =
+    venue.status === "closed"
+      ? `Closed${venue.closedYear ? ` (${venue.closedYear})` : ""}`
+      : null;
+
   return (
-    <section className="img__section">
-      <img src={venue.photo} alt={venue.name} />
-
-      <div className="actions">
-        {userId && (
-          <>
-            <button
-              type="button"
-              className="action-btn review"
-              title="Write a review"
-              aria-label="Write a review"
-              onClick={() => {
-                setIsReviewOpen(!isReviewOpen);
-              }}
-            >
-              <i className="fa-solid fa-pen-to-square" aria-hidden="true" />
-            </button>
-
-            <button
-              type="button"
-              className="action-btn edit"
-              title="Edit venue details"
-              aria-label="Edit venue details"
-              onClick={() => setIsEditOpen(true)}
-            >
-              <i className="fa-solid fa-pen" aria-hidden="true" />
-            </button>
-          </>
-        )}
+    <section className="venue-detail">
+      <div className="page-container venue-detail__nav">
+        <Link href="/" className="back-link">
+          ← Explore venues
+        </Link>
       </div>
 
-      <div className="details__container">
-        <div className="details">
-          <h2>{venue.name}</h2>
-
-          <div className="venue__rating">
-            <ul>{renderStars(venue.avgRating || 0)}</ul>
-
-            <span>({venue.numRatings || 0})</span>
-          </div>
-
-          <p>
-            {venue.type} | {venue.city}, {venue.state}
-            {venue.status === "closed"
-              ? ` · Closed${venue.closedYear ? ` (${venue.closedYear})` : ""}`
-              : ""}
+      <div className="venue-hero">
+        <img
+          className="venue-hero__media"
+          src={venue.photo || "/venuesoundboard.svg"}
+          alt=""
+        />
+        <div className="venue-hero__scrim" aria-hidden="true" />
+        <div className="page-container venue-hero__content">
+          <p className="venue-hero__eyebrow">
+            {[venue.type, `${venue.city}, ${venue.state}`, closedLabel]
+              .filter(Boolean)
+              .join(" · ")}
           </p>
-          <p>
-            {venue.agePolicy} · {venue.foodOptions}
-          </p>
-          <p>{"$".repeat(venue.price || 1)}</p>
-          {children}
+          <h1 className="venue-hero__title">{venue.name}</h1>
+          <RatingDisplay
+            avgRating={venue.avgRating}
+            numRatings={venue.numRatings}
+            size="lg"
+          />
+          <ul className="venue-hero__facts">
+            {venue.price ? <li>{"$".repeat(venue.price)}</li> : null}
+            {venue.agePolicy ? <li>{venue.agePolicy}</li> : null}
+            {venue.foodOptions ? <li>{venue.foodOptions}</li> : null}
+          </ul>
+          {venue.description ? (
+            <p className="venue-hero__description">{venue.description}</p>
+          ) : null}
         </div>
+      </div>
+
+      <div className="page-container venue-detail__body">
+        <div className="venue-actions">
+          {userId ? (
+            <>
+              <button
+                type="button"
+                className="btn btn--primary"
+                onClick={() => setIsReviewOpen(true)}
+              >
+                <i className="fa-solid fa-pen-to-square" aria-hidden="true" />
+                Write a review
+              </button>
+              <button
+                type="button"
+                className="btn btn--secondary"
+                onClick={() => setIsEditOpen(true)}
+              >
+                Edit venue
+              </button>
+            </>
+          ) : (
+            <p className="venue-actions__hint">
+              Sign in to write a review or edit this venue.
+            </p>
+          )}
+        </div>
+
+        {children}
       </div>
     </section>
   );

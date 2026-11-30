@@ -5,54 +5,41 @@
 import Link from "next/link";
 import { React, useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import renderStars from "@/src/components/Stars.jsx";
+import RatingDisplay from "@/src/components/RatingDisplay.jsx";
 import { getVenuesSnapshot } from "@/src/lib/firebase/firestore.js";
 import Filters from "@/src/components/Filters.jsx";
 
 const VenueItem = ({ venue }) => (
-  <li key={venue.id}>
-    <Link href={`/venue/${venue.id}`}>
-      <ActiveVenue venue={venue} />
+  <li className="venue-card">
+    <Link href={`/venue/${venue.id}`} className="venue-card__link">
+      <div className="venue-card__image-wrap">
+        <img
+          className="venue-card__image"
+          src={venue.photo || "/venuesoundboard.svg"}
+          alt=""
+          loading="lazy"
+        />
+      </div>
+      <div className="venue-card__content">
+        <h2 className="venue-card__title">{venue.name}</h2>
+        <RatingDisplay
+          avgRating={venue.avgRating}
+          numRatings={venue.numRatings}
+          size="sm"
+        />
+        <p className="venue-card__location">
+          {venue.city}, {venue.state}
+        </p>
+        <div className="venue-card__meta">
+          <span>{venue.type}</span>
+          <span>{"$".repeat(venue.price || 1)}</span>
+          {venue.status === "closed" ? (
+            <span className="venue-card__status">Closed</span>
+          ) : null}
+        </div>
+      </div>
     </Link>
   </li>
-);
-
-const ActiveVenue = ({ venue }) => (
-  <div>
-    <ImageCover photo={venue.photo} name={venue.name} />
-    <VenueCardDetails venue={venue} />
-  </div>
-);
-
-const ImageCover = ({ photo, name }) => (
-  <div className="image-cover">
-    <img src={photo} alt={name} />
-  </div>
-);
-
-const VenueCardDetails = ({ venue }) => (
-  <div className="venue__details">
-    <h2>{venue.name}</h2>
-    <VenueRating venue={venue} />
-    <VenueMetadata venue={venue} />
-  </div>
-);
-
-const VenueRating = ({ venue }) => (
-  <div className="venue__rating">
-    <ul>{renderStars(venue.avgRating)}</ul>
-    <span>({venue.numRatings})</span>
-  </div>
-);
-
-const VenueMetadata = ({ venue }) => (
-  <div className="venue__meta">
-    <p>
-      {venue.type} | {venue.city}, {venue.state}
-      {venue.status === "closed" ? " · Closed" : ""}
-    </p>
-    <p>{"$".repeat(venue.price)}</p>
-  </div>
 );
 
 export default function VenueListings({ initialVenues, searchParams }) {
@@ -81,14 +68,41 @@ export default function VenueListings({ initialVenues, searchParams }) {
   }, [filters]);
 
   return (
-    <article>
-      <Filters filters={filters} setFilters={setFilters} />
-      <ul className="venues">
-        {venues.map((venue) => (
-          <VenueItem key={venue.id} venue={venue} />
-        ))}
-      </ul>
-    </article>
+    <div className="page-container directory">
+      <Filters
+        filters={filters}
+        setFilters={setFilters}
+        resultCount={venues.length}
+      />
+
+      {venues.length === 0 ? (
+        <div className="empty-state" role="status">
+          <p>No venues match these filters.</p>
+          <button
+            type="button"
+            className="btn btn--secondary"
+            onClick={() =>
+              setFilters((prev) => ({
+                ...prev,
+                city: "",
+                type: "",
+                state: "",
+                status: "",
+                price: "",
+              }))
+            }
+          >
+            Clear all filters
+          </button>
+        </div>
+      ) : (
+        <ul className="venue-grid">
+          {venues.map((venue) => (
+            <VenueItem key={venue.id} venue={venue} />
+          ))}
+        </ul>
+      )}
+    </div>
   );
 }
 

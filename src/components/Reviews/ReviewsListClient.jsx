@@ -16,11 +16,17 @@ export default function ReviewsListClient({
       setReviews(data);
     });
   }, [venueId]);
+
+  const count = reviews.length;
+  const heading =
+    count === 1 ? "Community reviews (1)" : `Community reviews (${count})`;
+
   return (
-    <article>
-      <ul className="reviews">
-        {reviews.length > 0 ? (
-          reviews.map((review) => (
+    <section className="reviews-section" aria-labelledby="reviews-heading">
+      <h2 id="reviews-heading">{heading}</h2>
+      {count > 0 ? (
+        <ul className="reviews">
+          {reviews.map((review) => (
             <Review
               key={review.id}
               rating={review.rating}
@@ -28,14 +34,16 @@ export default function ReviewsListClient({
               timestamp={review.timestamp}
               photo={review.photo}
             />
-          ))
-        ) : (
+          ))}
+        </ul>
+      ) : (
+        <div className="empty-state empty-state--compact">
           <p>
-            This venue has not been reviewed yet,{" "}
-            {!userId ? "first login and then" : ""} add your own review!
+            This venue has not been reviewed yet
+            {!userId ? " — sign in to add the first one" : ""}.
           </p>
-        )}
-      </ul>
-    </article>
+        </div>
+      )}
+    </section>
   );
 }

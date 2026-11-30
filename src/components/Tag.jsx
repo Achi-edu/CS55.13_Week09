@@ -1,17 +1,16 @@
-// A tag is shown under the filter bar when a filter is selected.
-// Tags show what filters have been selected
-// On click, the tag is removed and the filter is reset
+// Removable chip for an applied filter
 
 export default function Tag({ type, value, updateField }) {
   return (
-    <span className="">
+    <span className="filter-chip">
       {value}
       <button
         type="button"
-        aria-label="Remove"
+        className="filter-chip__remove"
+        aria-label={`Remove ${value} filter`}
         onClick={() => updateField(type, "")}
       >
-        X
+        <span aria-hidden="true">×</span>
       </button>
     </span>
   );

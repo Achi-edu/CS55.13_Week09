@@ -1,43 +1,32 @@
-import renderStars from "@/src/components/Stars.jsx";
+import { ReviewRating } from "@/src/components/RatingDisplay.jsx";
 
 export function Review({ rating, text, timestamp, photo }) {
-  return (
-    <li className="review__item">
-      <ul className="venue__rating">{renderStars(rating)}</ul>
-      <p>{text}</p>
-      {photo ? (
-        <img src={photo} alt="Review photo" className="review__photo" />
-      ) : null}
+  const date =
+    timestamp instanceof Date ? timestamp : new Date(timestamp);
 
-      <time>
-        {new Intl.DateTimeFormat("en-GB", {
-          dateStyle: "medium",
-        }).format(timestamp)}
-      </time>
+  return (
+    <li className="review-card">
+      <div className="review-card__header">
+        <ReviewRating rating={rating} />
+        <time dateTime={date.toISOString()}>
+          {new Intl.DateTimeFormat("en-GB", {
+            dateStyle: "medium",
+          }).format(date)}
+        </time>
+      </div>
+      <p className="review-card__text">{text}</p>
+      {photo ? (
+        <img src={photo} alt="" className="review-card__photo" />
+      ) : null}
     </li>
   );
 }
 
 export function ReviewSkeleton() {
   return (
-    <li className="review__item">
-      <div className="venue__rating">
-        <div
-          style={{
-            height: "2rem",
-            backgroundColor: "rgb(156 163 175)",
-            width: "10rem",
-          }}
-        ></div>
-      </div>
-      <div
-        style={{
-          height: "19px",
-          backgroundColor: "rgb(156 163 175)",
-          width: "12rem",
-        }}
-      ></div>
-      <p>{"   "}</p>
+    <li className="review-card review-card--skeleton" aria-hidden="true">
+      <div className="skeleton-line skeleton-line--md" />
+      <div className="skeleton-line skeleton-line--lg" />
     </li>
   );
 }

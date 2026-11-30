@@ -7,21 +7,23 @@ import { updateVenueImage } from "@/src/lib/firebase/storage.js";
 
 const EditVenueDialog = ({ isOpen, handleClose, venue, venueId }) => {
   const dialog = useRef();
+  const closeBtn = useRef();
   const fileInput = useRef();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [preview, setPreview] = useState(null);
   const [photoFile, setPhotoFile] = useState(null);
-  const [fileLabel, setFileLabel] = useState("No file chosen");
+  const [fileLabel, setFileLabel] = useState("Current photo retained");
 
   useLayoutEffect(() => {
     if (isOpen) {
       setError("");
       setPreview(null);
       setPhotoFile(null);
-      setFileLabel("No file chosen");
+      setFileLabel("Current photo retained");
       setSaving(false);
       dialog.current.showModal();
+      closeBtn.current?.focus();
     } else {
       dialog.current.close();
     }
@@ -29,18 +31,30 @@ const EditVenueDialog = ({ isOpen, handleClose, venue, venueId }) => {
 
   const handleClick = (e) => {
     if (e.target === dialog.current) {
-      handleClose();
+      return;
     }
   };
 
   const onPhotoChange = (event) => {
     const file = event.target.files?.[0] || null;
     setPhotoFile(file);
-    setFileLabel(file ? file.name : "No file chosen");
+    setFileLabel(file ? file.name : "Current photo retained");
     if (preview) {
       URL.revokeObjectURL(preview);
     }
     setPreview(file ? URL.createObjectURL(file) : null);
+  };
+
+  const clearReplacement = () => {
+    setPhotoFile(null);
+    setFileLabel("Current photo retained");
+    if (preview) {
+      URL.revokeObjectURL(preview);
+    }
+    setPreview(null);
+    if (fileInput.current) {
+      fileInput.current.value = "";
+    }
   };
 
   const onSubmit = async (event) => {
@@ -84,15 +98,28 @@ const EditVenueDialog = ({ isOpen, handleClose, venue, venueId }) => {
     <dialog
       ref={dialog}
       onMouseDown={handleClick}
-      className="edit-venue-dialog"
+      className="app-dialog app-dialog--edit"
+      aria-labelledby="edit-dialog-title"
     >
-      <form onSubmit={onSubmit}>
-        <header>
-          <h3>Edit venue</h3>
-          <p className="edit-venue-subtitle">{venue.name}</p>
+      <form onSubmit={onSubmit} className="app-dialog__form">
+        <header className="app-dialog__header">
+          <div>
+            <h2 id="edit-dialog-title">Edit venue</h2>
+            <p className="app-dialog__subtitle">{venue.name}</p>
+          </div>
+          <button
+            ref={closeBtn}
+            type="button"
+            className="icon-btn"
+            aria-label="Close dialog"
+            onClick={handleClose}
+            disabled={saving}
+          >
+            <i className="fa-solid fa-xmark" aria-hidden="true" />
+          </button>
         </header>
 
-        <article className="edit-venue-fields">
+        <div className="app-dialog__body edit-venue-fields">
           <div className="edit-venue-photo">
             <span className="field-label">Photo</span>
             <div className="edit-venue-photo__frame">
@@ -101,15 +128,24 @@ const EditVenueDialog = ({ isOpen, handleClose, venue, venueId }) => {
                 alt={`${venue.name} preview`}
               />
             </div>
-            <div className="edit-venue-photo__picker">
+            <div className="file-field__row">
               <button
                 type="button"
-                className="button--file"
+                className="btn btn--secondary"
                 onClick={() => fileInput.current?.click()}
               >
-                Choose photo
+                Replace photo
               </button>
               <span className="file-name">{fileLabel}</span>
+              {photoFile ? (
+                <button
+                  type="button"
+                  className="btn-link"
+                  onClick={clearReplacement}
+                >
+                  Cancel replacement
+                </button>
+              ) : null}
               <input
                 ref={fileInput}
                 type="file"
@@ -231,32 +267,30 @@ const EditVenueDialog = ({ isOpen, handleClose, venue, venueId }) => {
                 min="1900"
                 max="2100"
                 defaultValue={venue.closedYear || ""}
-                placeholder="if closed"
+                placeholder="If closed"
               />
             </label>
           </div>
 
-          {error ? <p className="form-error">{error}</p> : null}
-        </article>
+          {error ? (
+            <p className="form-error" role="alert">
+              {error}
+            </p>
+          ) : null}
+        </div>
 
-        <footer>
-          <menu>
-            <button
-              type="button"
-              onClick={handleClose}
-              className="button--cancel"
-              disabled={saving}
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              className="button--confirm"
-              disabled={saving}
-            >
-              {saving ? "Saving…" : "Save"}
-            </button>
-          </menu>
+        <footer className="app-dialog__footer">
+          <button
+            type="button"
+            onClick={handleClose}
+            className="btn btn--secondary"
+            disabled={saving}
+          >
+            Cancel
+          </button>
+          <button type="submit" className="btn btn--primary" disabled={saving}>
+            {saving ? "Saving…" : "Save changes"}
+          </button>
         </footer>
       </form>
     </dialog>
